@@ -1,0 +1,18 @@
+# 1 control-plane + 2 workers, so pods land on different nodes.
+# Uses kind's default CNI, kindnet (it also enforces NetworkPolicy).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  podSubnet: 10.244.0.0/16
+  serviceSubnet: 10.96.0.0/12
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080   # for the NodePort demo
+        hostPort: 30080
+      - containerPort: 80      # for Ingress
+        hostPort: 8088
+    labels:
+      ingress-ready: "true"
+  - role: worker
+  - role: worker

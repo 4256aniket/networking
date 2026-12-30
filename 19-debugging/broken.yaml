@@ -1,0 +1,14 @@
+# Lesson 19: two broken Services to debug. Both "look" fine at first glance.
+apiVersion: v1
+kind: Service
+metadata: {name: broken-selector}
+spec:
+  selector: {app: ech0}          # typo: zero instead of "o"
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: broken-port}
+spec:
+  selector: {app: echo}
+  ports: [{port: 80, targetPort: 80}]   # pods listen on 8080, not 80

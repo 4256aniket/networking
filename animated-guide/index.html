@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packet Path — Networking for Docker &amp; Kubernetes, Animated</title>
+  <meta name="description" content="An animated, interactive guide to networking for Docker and Kubernetes: 19 lessons with step-by-step visuals, deep explanations, worked examples and self-check questions.">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to lesson</a>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Lessons">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="5.5" r="2.4"/><circle cx="19" cy="18.5" r="2.4"/>
+            <path d="M7.3 11.2 16.7 6.3M7.3 12.8l9.4 4.9"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Packet Path</div>
+          <div class="brand-sub">Networking for Docker &amp; Kubernetes, animated</div>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-top"><span>Your progress</span><b id="progressLabel">0 / 19</b></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <nav class="nav" id="nav" aria-label="Course outline"></nav>
+
+      <div class="sidebar-foot">
+        Every animation runs on a tiny built-in SVG engine — no network needed.
+        <br><kbd>Space</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> steps · <kbd>R</kbd> restart
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open lesson list" aria-expanded="false" aria-controls="sidebar">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>
+          Lessons
+        </button>
+        <div class="topbar-title" id="topbarTitle"></div>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <article id="lesson" class="lesson"></article>
+        <noscript>
+          <p style="padding:24px">This animated guide needs JavaScript enabled.</p>
+        </noscript>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/content-a.js"></script>
+  <script src="js/content-b.js"></script>
+  <script src="js/content-c.js"></script>
+  <script src="js/content-d.js"></script>
+  <script src="js/scenes-a.js"></script>
+  <script src="js/scenes-b.js"></script>
+  <script src="js/scenes-c.js"></script>
+  <script src="js/scenes-d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

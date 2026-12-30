@@ -1,0 +1,29 @@
+# Lesson 13: one pod, two containers, one network namespace.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: duo
+spec:
+  nodeName: netlab-worker
+  containers:
+    - name: web
+      image: nginx:alpine
+      imagePullPolicy: IfNotPresent
+    - name: sidecar
+      image: nicolaka/netshoot
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]
+---
+# Same port as 'web' in the same pod: this one will crash.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: clash
+spec:
+  containers:
+    - name: web1
+      image: nginx:alpine
+      imagePullPolicy: IfNotPresent
+    - name: web2
+      image: nginx:alpine
+      imagePullPolicy: IfNotPresent

@@ -1,0 +1,13 @@
+# Lesson 16: a pod allowed to run tcpdump, to watch its own DNS queries.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dnsdebug
+spec:
+  containers:
+    - name: dbg
+      image: nicolaka/netshoot
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]
+      securityContext:
+        capabilities: {add: ["NET_ADMIN", "NET_RAW"]}

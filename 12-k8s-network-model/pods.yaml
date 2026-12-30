@@ -1,0 +1,25 @@
+# Lesson 12: one server pod and one client pod, pinned to different nodes.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: server
+  labels: {app: server}
+spec:
+  nodeName: netlab-worker
+  containers:
+    - name: srv
+      image: nicolaka/netshoot
+      imagePullPolicy: IfNotPresent
+      command: ["socat", "TCP-LISTEN:9000,fork,reuseaddr", "SYSTEM:echo server pod sees you as $SOCAT_PEERADDR"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  nodeName: netlab-worker2
+  containers:
+    - name: cli
+      image: nicolaka/netshoot
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]

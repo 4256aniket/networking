@@ -1,0 +1,17 @@
+# Two networks: "frontend" and "backend". client can reach web, but not db.
+# web sits on both and can reach db by name.
+services:
+  web:
+    image: nginx:alpine
+    networks: [frontend, backend]
+  db:
+    image: alpine:3.20
+    command: sleep 3600
+    networks: [backend]
+  client:
+    image: alpine:3.20
+    command: sleep 3600
+    networks: [frontend]
+networks:
+  frontend:
+  backend:

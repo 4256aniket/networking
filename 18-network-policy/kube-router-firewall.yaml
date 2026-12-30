@@ -1,0 +1,60 @@
+# Fallback NetworkPolicy enforcer: kube-router in "firewall only" mode (iptables + ipsets).
+# Only needed if kindnet's built-in policy engine doesn't work on your kernel (Lesson 18 explains).
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: kube-router, namespace: kube-system}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kube-router}
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces", "pods", "services", "nodes", "endpoints"]
+    verbs: ["list", "get", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["list", "get", "watch"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["list", "get", "watch"]
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "create", "update"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: kube-router}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kube-router}
+subjects: [{kind: ServiceAccount, name: kube-router, namespace: kube-system}]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: kube-router, namespace: kube-system}
+spec:
+  selector:
+    matchLabels: {k8s-app: kube-router}
+  template:
+    metadata:
+      labels: {k8s-app: kube-router}
+    spec:
+      serviceAccountName: kube-router
+      hostNetwork: true
+      tolerations: [{operator: Exists}]
+      containers:
+        - name: kube-router
+          image: cloudnativelabs/kube-router:latest
+          imagePullPolicy: IfNotPresent
+          args: ["--run-router=false", "--run-firewall=true", "--run-service-proxy=false", "--bgp-graceful-restart=false"]
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+          securityContext: {privileged: true}
+          volumeMounts:
+            - {name: lib-modules, mountPath: /lib/modules, readOnly: true}
+            - {name: xtables-lock, mountPath: /run/xtables.lock}
+      volumes:
+        - {name: lib-modules, hostPath: {path: /lib/modules}}
+        - {name: xtables-lock, hostPath: {path: /run/xtables.lock, type: FileOrCreate}}

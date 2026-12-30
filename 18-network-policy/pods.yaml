@@ -1,0 +1,29 @@
+# Lesson 18: lock down the "db" pod. Only pods labelled role=api may connect, on TCP 5432.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: db
+  labels: {app: db}
+spec:
+  containers:
+    - name: db
+      image: nicolaka/netshoot
+      imagePullPolicy: IfNotPresent
+      command: ["socat", "TCP-LISTEN:5432,fork,reuseaddr", "SYSTEM:echo db says hi"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  labels: {role: api}
+spec:
+  containers:
+    - {name: api, image: nicolaka/netshoot, imagePullPolicy: IfNotPresent, command: ["sleep", "3600"]}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: intruder
+spec:
+  containers:
+    - {name: x, image: nicolaka/netshoot, imagePullPolicy: IfNotPresent, command: ["sleep", "3600"]}

@@ -1,0 +1,31 @@
+# Lesson 10: a small "shop". proxy is public, api sits on both networks, db is on an internal-only network.
+# Run: docker compose -p shop up -d   |   Stop: docker compose -p shop down
+services:
+  proxy:
+    image: nginx:alpine
+    ports: ["8081:80"]
+    networks: [frontend]
+  api:
+    image: nginx:alpine
+    networks:
+      frontend:
+      backend:
+        aliases: [api-internal]
+    deploy:
+      replicas: 2
+  db:
+    image: alpine:3.20
+    command: sleep 3600
+    networks:
+      backend:
+        ipv4_address: 10.50.0.50
+  debug:
+    image: nicolaka/netshoot
+    command: sleep 3600
+    network_mode: "service:api"
+networks:
+  frontend: {}
+  backend:
+    internal: true
+    ipam:
+      config: [{subnet: 10.50.0.0/24}]

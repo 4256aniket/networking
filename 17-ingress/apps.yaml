@@ -1,0 +1,79 @@
+# Lesson 17: two tiny apps and one Ingress routing to them by host and path.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: shop}
+  template:
+    metadata:
+      labels: {app: shop}
+    spec:
+      containers:
+        - name: app
+          image: nicolaka/netshoot
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+          command:
+            - socat
+            - TCP-LISTEN:8080,fork,reuseaddr
+            - "SYSTEM:echo HTTP/1.0 200 OK; echo; echo app=shop pod=$POD_NAME"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blog
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: blog}
+  template:
+    metadata:
+      labels: {app: blog}
+    spec:
+      containers:
+        - name: app
+          image: nicolaka/netshoot
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+          command:
+            - socat
+            - TCP-LISTEN:8080,fork,reuseaddr
+            - "SYSTEM:echo HTTP/1.0 200 OK; echo; echo app=blog pod=$POD_NAME"
+---
+apiVersion: v1
+kind: Service
+metadata: {name: shop}
+spec:
+  selector: {app: shop}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: blog}
+spec:
+  selector: {app: blog}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: shop.localtest.me          # *.localtest.me resolves to 127.0.0.1 publicly
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: shop, port: {number: 80}}}}
+    - host: www.localtest.me
+      http:
+        paths:
+          - {path: /blog, pathType: Prefix, backend: {service: {name: blog, port: {number: 80}}}}
+          - {path: /shop, pathType: Prefix, backend: {service: {name: shop, port: {number: 80}}}}
